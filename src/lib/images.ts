@@ -283,7 +283,8 @@ const FONT_IMPORT = /^@import\s+url\(\s*['"]?(https:\/\/fonts\.googleapis\.com\/
  * - 화면 단위(vh·vw·dvh…) → 이야기 화면 크기 단위(cqh·cqw): 봇이 "화면"으로 여기는 곳이 앱 전체가 아니라 이야기 화면
  */
 function safeStyle(css: string): string {
-  if (/expression\s*\(|@import|javascript:|behavior\s*:/i.test(css)) return "";
+  // IE의 behavior: 만 막는다 (overscroll-behavior · scroll-behavior 같은 평범한 속성까지 막으면 규칙이 통째로 사라짐)
+  if (/expression\s*\(|@import|javascript:|(?<![\w-])(?:-ms-)?behavior\s*:/i.test(css)) return "";
   return css
     .split(";")
     .filter((d) => [...d.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/gi)].map((m) => m[1]).every(safeUrl))

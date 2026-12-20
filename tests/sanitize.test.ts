@@ -35,3 +35,12 @@ test("값 없는 속성(checked·open·controls)은 남긴다", () => {
   expect(out).toContain("<details open=");
   expect(out).toMatch(/<audio src="blob:x\/1" controls="" loop="">/);
 });
+
+test("overscroll-behavior · scroll-behavior 가 있는 규칙도 살림 (IE behavior: 만 막음)", () => {
+  const css = ".dock{display:none !important;position:fixed;overscroll-behavior:contain}.box{scroll-behavior:smooth;color:red}.bad{behavior:url(x.htc)}.bad2{-ms-behavior:url(x.htc)}";
+  const out = sanitizeHtml(`<style>${css}</style><div class="dock"></div>`, {}, "rs1");
+  expect(out).toContain(".rs1 .dock{display:none !important;position:var(--risu-fixed,absolute);overscroll-behavior:contain}");
+  expect(out).toContain(".rs1 .box{scroll-behavior:smooth;color:red}");
+  expect(out).not.toContain(".bad");
+  expect(out).not.toContain("htc");
+});
